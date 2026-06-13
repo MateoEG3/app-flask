@@ -4,42 +4,393 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Clasificación de clientes</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <style>
-      body { font-family: Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; }
-      label { display:block; margin-top:8px; }
-      input { padding:6px; width:200px; }
-      .result { margin-top:16px; padding:10px; border:1px solid #ddd; background:#f9f9f9 }
-      .error { color: #a00 }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f5f7;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 48px 16px;
+        color: #1a1a1a;
+      }
+
+      .container {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e4e4e4;
+        padding: 2rem 2.5rem;
+        width: 100%;
+        max-width: 620px;
+      }
+
+      /* Header */
+      .page-header { margin-bottom: 1.75rem; }
+      .page-header-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .header-icon {
+        width: 38px;
+        height: 38px;
+        background: #eef2ff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4f46e5;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .page-header h1 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #111827;
+      }
+      .page-header p {
+        font-size: 14px;
+        color: #6b7280;
+        line-height: 1.6;
+        margin-left: 48px;
+      }
+
+      .divider {
+        height: 1px;
+        background: #f0f0f0;
+        margin: 1.5rem 0;
+      }
+
+      /* Fields */
+      .fields-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 1.5rem;
+      }
+
+      .field-block {
+        background: #fafafa;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        transition: border-color 0.15s;
+      }
+      .field-block:focus-within {
+        border-color: #a5b4fc;
+        background: #fdfeff;
+      }
+
+      .field-icon-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 4px;
+      }
+      .field-icon-row i {
+        font-size: 15px;
+        color: #6b7280;
+      }
+      .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .field-desc {
+        font-size: 12px;
+        color: #9ca3af;
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+
+      .field-block input[type="text"] {
+        width: 100%;
+        border: none;
+        border-bottom: 1.5px solid #e5e7eb;
+        border-radius: 0;
+        padding: 5px 0;
+        font-size: 17px;
+        font-weight: 600;
+        color: #111827;
+        background: transparent;
+        outline: none;
+        font-family: Arial, sans-serif;
+        transition: border-color 0.15s;
+      }
+      .field-block input[type="text"]:focus {
+        border-bottom-color: #6366f1;
+      }
+      .field-block input[type="text"]::placeholder {
+        font-size: 14px;
+        font-weight: 400;
+        color: #d1d5db;
+      }
+
+      .currency-hint {
+        font-size: 11px;
+        color: #c4c9d4;
+        margin-top: 6px;
+      }
+
+      /* Actions */
+      .action-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-classify {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        font-size: 14px;
+        font-weight: 600;
+        background: #4f46e5;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.1s;
+        font-family: Arial, sans-serif;
+      }
+      .btn-classify:hover { background: #4338ca; }
+      .btn-classify:active { transform: scale(0.98); }
+
+      .btn-clear {
+        font-size: 13px;
+        color: #6b7280;
+        background: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-family: Arial, sans-serif;
+        transition: background 0.15s;
+      }
+      .btn-clear:hover { background: #f9fafb; }
+
+      /* Error */
+      .error-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #b91c1c;
+        margin-bottom: 1.25rem;
+      }
+
+      /* Result */
+      .result-card {
+        background: #f8faff;
+        border: 1px solid #e0e7ff;
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 1rem;
+      }
+      .result-header i {
+        font-size: 18px;
+        color: #16a34a;
+      }
+      .result-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .result-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 1rem;
+      }
+
+      .metric {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      .metric-label {
+        font-size: 11px;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 4px;
+      }
+      .metric-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .group-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .group-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 13px;
+        background: #eef2ff;
+        color: #3730a3;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .group-desc {
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .fields-grid { grid-template-columns: 1fr; }
+        .result-metrics { grid-template-columns: 1fr 1fr; }
+        .container { padding: 1.5rem 1.25rem; }
+        .page-header p { margin-left: 0; }
+      }
     </style>
   </head>
   <body>
-    <h1>Clasificación de clientes</h1>
-    <p>Introduce los datos de ingresos y gastos para ver el grupo asignado.</p>
+    <div class="container">
 
-    {% if error %}
-      <p class="error">{{ error }}</p>
-    {% endif %}
-
-    <form method="post" action="/predict">
-      <label>Ingresos:
-        <input name="ingresos" type="text" value="{{ ingresos or '' }}" placeholder="ej. 3500" />
-      </label>
-      <label>Gastos:
-        <input name="gastos" type="text" value="{{ gastos or '' }}" placeholder="ej. 1200" />
-      </label>
-      <div style="margin-top:10px">
-        <button type="submit">Clasificar</button>
+      <div class="page-header">
+        <div class="page-header-top">
+          <div class="header-icon"><i class="ti ti-users"></i></div>
+          <h1>Clasificación de clientes</h1>
+        </div>
+        <p>Ingresa los datos financieros del cliente para determinar su grupo de clasificación según su perfil de ingresos y gastos mensuales.</p>
       </div>
-    </form>
 
-    {% if group %}
-      <div class="result">
-        <strong>Resultado:</strong>
-        <p>Ingresos: {{ ingresos }} — Gastos: {{ gastos }}</p>
-        <p><strong>Grupo asignado:</strong> {{ group }}</p>
-      </div>
-    {% endif %}
+      <div class="divider"></div>
 
-    
+      <div id="error-zone"></div>
+
+      <form method="post" action="/predict" id="classifyForm">
+        <div class="fields-grid">
+
+          <div class="field-block">
+            <div class="field-icon-row">
+              <i class="ti ti-trending-up"></i>
+              <span class="field-label">Ingresos</span>
+            </div>
+            <p class="field-desc">
+              Total de entradas de dinero del cliente en el mes: salario, rentas u otras fuentes de ingreso.
+            </p>
+            <input
+              type="text"
+              name="ingresos"
+              id="ingresos"
+              value="{{ ingresos or '' }}"
+              placeholder="ej. 3500000"
+              autocomplete="off"
+            />
+            <div class="currency-hint">Valor en pesos colombianos (COP)</div>
+          </div>
+
+          <div class="field-block">
+            <div class="field-icon-row">
+              <i class="ti ti-receipt"></i>
+              <span class="field-label">Gastos</span>
+            </div>
+            <p class="field-desc">
+              Total de egresos del cliente en el mes: vivienda, alimentación, transporte y demás compromisos fijos.
+            </p>
+            <input
+              type="text"
+              name="gastos"
+              id="gastos"
+              value="{{ gastos or '' }}"
+              placeholder="ej. 1200000"
+              autocomplete="off"
+            />
+            <div class="currency-hint">Valor en pesos colombianos (COP)</div>
+          </div>
+
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="btn-classify">
+            <i class="ti ti-sparkles"></i>
+            Clasificar cliente
+          </button>
+          <button type="button" class="btn-clear" onclick="limpiarFormulario()">
+            Limpiar
+          </button>
+        </div>
+      </form>
+
+      {% if error %}
+        <div class="error-box" style="margin-top:1.25rem;">
+          <i class="ti ti-alert-circle"></i>
+          {{ error }}
+        </div>
+      {% endif %}
+
+      {% if group %}
+        <div class="result-card">
+          <div class="result-header">
+            <i class="ti ti-circle-check"></i>
+            <span class="result-title">Resultado de clasificación</span>
+          </div>
+          <div class="result-metrics">
+            <div class="metric">
+              <div class="metric-label">Ingresos</div>
+              <div class="metric-value">{{ ingresos }}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Gastos</div>
+              <div class="metric-value">{{ gastos }}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Grupo</div>
+              <div class="metric-value">{{ group }}</div>
+            </div>
+          </div>
+          <div class="group-row">
+            <span class="group-badge">
+              <i class="ti ti-tag"></i>
+              {{ group }}
+            </span>
+            <span class="group-desc">Clasificación asignada según el perfil financiero del cliente.</span>
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+
+    <script>
+      function limpiarFormulario() {
+        document.getElementById('ingresos').value = '';
+        document.getElementById('gastos').value = '';
+        document.getElementById('error-zone').innerHTML = '';
+      }
+    </script>
+
   </body>
 </html>
